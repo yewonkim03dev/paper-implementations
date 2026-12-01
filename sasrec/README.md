@@ -96,6 +96,9 @@ tensorboard --logdir outputs
   - `hidden_dim=50`, `num_blocks=2`, `num_heads=1`, `LayerNorm eps=1e-8` ([`SASRec.__init__`](src/model.py#L164-L202), [`parse_args`](train.py#L294-L299))
   - 가중치 초기화: `Embedding`, `Linear`, `MultiheadAttention`에 `xavier_uniform_` 및 `bias=0` 적용, `padding_idx=0` 행은 0 유지 ([`SASRec._init_weights`](src/model.py#L208-L223))
   - `epochs=200`, `batch_size=128`, Adam(`lr=1e-3`, `betas=(0.9, 0.98)`), `l2_emb=0.0`, `padding_mode="fixed"`, `eval_interval=20`, `seed=42` ([`create_sasrec_optimizer`](src/training.py#L29-L37), [`parse_args`](train.py#L282-L322))
+- 저자 TF 코드(`kang205/SASRec`)와의 구현 차이
+  - Attention 출력 projection: PyTorch `nn.MultiheadAttention`([`PaperSASRecBlock`](src/model.py#L54-L59), [`AuthorSASRecBlock`](src/model.py#L119))을 사용해 `paper`, `author` 모두 저자 공식 TF 코드에는 없는 출력 projection(`out_proj`)이 포함됩니다.
+  - Q, K, V 초기화 분산: 저자 코드는 Q, K, V를 각각 `(D, D)` 행렬로 분리해 `xavier_uniform_` 초기 분산이 $\frac{2}{D + D} = \frac{1}{D}$인 반면, 본 구현은 통합 [`in_proj_weight`](src/model.py#L219-L223) `(3D, D)`에 `xavier_uniform_`을 적용해 초기 분산이 $\frac{2}{3D + D} = \frac{1}{2D}$로 절반 수준입니다.
 
 ## 실험 결과
 
